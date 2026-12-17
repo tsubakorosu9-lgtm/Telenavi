@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15243b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MiraTV">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MiraTV | 番組表</title>
+<style>
+:root{--navy:#15243b;--blue:#315d91;--bg:#f2f5f9;--line:#e3e8ef;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182334;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+header{background:linear-gradient(130deg,#15243b,#294d78);color:white;padding:22px 18px 18px}
+.brand{font-size:12px;letter-spacing:.18em;opacity:.8}.top{display:flex;align-items:center;justify-content:space-between}.top h1{font-size:27px;margin:5px 0 2px;letter-spacing:.04em}.live{font-size:11px;border:1px solid #ffffff66;border-radius:20px;padding:6px 10px}
+header p{font-size:12px;margin:3px 0 0;color:#d5e0ee}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}
+.controls{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:0 3px 12px #1b35500b}
+.row{display:flex;gap:8px;align-items:center}.row+.row{margin-top:10px}
+select,input{font:inherit;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px;color:#243247;min-width:0}
+select{flex:1}input{width:100%}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}.daynav button,.tabs button{border:0;border-radius:9px;background:#edf2f8;color:#294d78;padding:9px 12px;font-weight:650}
+.daynav strong{font-size:14px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:13px 0}.tabs button{white-space:nowrap;background:white;border:1px solid var(--line)}.tabs button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:17px 3px 9px}.sectionhead h2{font-size:16px;margin:0}.sectionhead span{font-size:11px;color:var(--muted)}
+.program{display:grid;grid-template-columns:62px 1fr;gap:10px;background:white;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:8px;box-shadow:0 2px 7px #1b355008}
+.time{font-size:13px;font-weight:750;color:#315d91;padding-top:2px}.time small{display:block;color:var(--muted);font-weight:500;font-size:10px;margin-top:4px}
+.info{min-width:0}.genre{font-size:10px;color:#58718f;font-weight:700;letter-spacing:.04em}.info h3{font-size:15px;margin:4px 0 4px;line-height:1.4}.info p{font-size:11px;color:#68778a;margin:0;line-height:1.55}.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.duration{font-size:10px;color:var(--muted)}.fav{border:0;background:#f0f4f8;border-radius:20px;padding:6px 10px;color:#315d91;font-size:11px}
+.empty{background:white;border:1px dashed #cbd5e1;border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:40px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#6c7b8e;font-size:11px;padding:3px 12px}nav button b{display:block;font-size:19px;font-weight:500;margin-bottom:2px}nav button.active{color:#244e7d}
+.modal{position:fixed;inset:0;background:#101b2c88;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}.sheet{background:white;border-radius:20px 20px 0 0;padding:22px 20px calc(25px + env(safe-area-inset-bottom));width:100%;max-width:760px;margin:auto;max-height:82vh;overflow:auto}.sheet .close{float:right;border:0;background:#edf2f8;border-radius:20px;padding:7px 12px}.sheet h2{font-size:21px;margin:12px 0 8px}.sheet p{font-size:13px;line-height:1.7;color:#526176}.sheet .detailtag{color:#315d91;font-size:11px;font-weight:700}
+footer{text-align:center;color:#9aa5b3;font-size:10px;padding:20px 0}
+@media(min-width:600px){main{padding-top:20px}.program{grid-template-columns:78px 1fr;padding:15px}.info h3{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">FICTIONAL TELEVISION NETWORK</div><h1>MiraTV</h1><p>今日の番組を、もっと楽しく。</p></div><span class="live">● EPG GUIDE</span></div></header>
+<main>
+ <section class="controls">
+  <div class="row"><select id="station" aria-label="放送局"></select></div>
+  <div class="row daynav"><button id="prev">‹ 前日</button><strong id="dateLabel"></strong><button id="next">翌日 ›</button></div>
+  <div class="row"><input id="search" type="search" placeholder="番組名・ジャンルで検索"></div>
+ </section>
+ <div class="tabs" id="tabs"><button class="active" data-view="all">すべて</button><button data-view="news">ニュース</button><button data-view="drama">ドラマ</button><button data-view="variety">バラエティ</button><button data-view="anime">アニメ</button><button data-view="favorite">お気に入り</button></div>
+ <div class="sectionhead"><h2 id="listTitle">番組一覧</h2><span id="count"></span></div>
+ <section id="programs"></section>
+ <footer>番組・放送局はすべて架空のサンプルです。</footer>
+</main>
+<nav><button class="active" id="homeBtn"><b>▦</b>番組表</button><button id="favBtn"><b>☆</b>お気に入り</button></nav>
+<div class="modal" id="modal"><div class="sheet"><button class="close" id="close">閉じる</button><div id="detail"></div></div></div>
+<script>
+const stations=[
+ {id:"m1",name:"MiraTV 総合",ch:"051"},
+ {id:"m2",name:"MiraTV+",ch:"052"},
+ {id:"m3",name:"MiraTV News",ch:"053"}
+];
+const shows={
+ m1:[
+ ["06:00","朝いち！ミライ便","ニュース","news",30,"今日のニュースと天気、地域の話題をコンパクトにお届け。"],
+ ["06:30","おはようキッチン","生活情報","variety",60,"旬の食材を使った簡単レシピを紹介する朝の情報番組。"],
+ ["07:30","ミライニュース","ニュース","news",30,"国内外の最新ニュースをわかりやすく解説。"],
+ ["08:00","ひだまり通り","ドラマ","drama",60,"小さな商店街を舞台に、そこに暮らす人々の日常を描く物語。"],
+ ["09:00","まちかど発見隊","バラエティ","variety",60,"各地の知られざる魅力を探す街歩きバラエティ。"],
+ ["10:00","アニメ・星空パレット","アニメ","anime",30,"星を集める不思議な旅に出た仲間たちの冒険。"],
+ ["10:30","週末おでかけナビ","生活情報","variety",60,"週末に行きたいスポットやイベント情報を紹介。"],
+ ["12:00","MiraTV NEWS","ニュース","news",45,"昼の最新ニュースを詳しくお伝えします。"],
+ ["13:00","午後のシネマ便","映画","drama",120,"心あたたまるヒューマンストーリーをお届け。"],
+ ["15:00","クイズ！ミライラボ","バラエティ","variety",60,"身近な疑問を楽しく解き明かす参加型クイズ番組。"],
+ ["16:00","アニメ・風のクロニクル","アニメ","anime",30,"風の町を旅する少年と仲間たちのファンタジー。"],
+ ["18:00","イブニングMira","ニュース","news",60,"一日の動きをまとめて伝える夕方のニュース。"],
+ ["19:00","みんなの食卓","バラエティ","variety",60,"ゲストと一緒に料理を楽しむトーク＆クッキング。"],
+ ["20:00","水曜ドラマ・青い季節","ドラマ","drama",54,"それぞれの夢に向かう若者たちの青春群像劇。"],
+ ["21:00","ミライの窓","バラエティ","variety",60,"気になる話題を深掘りするトーク番組。"],
+ ["22:00","NEWS LINE","ニュース","news",30,"今日のニュースを詳しく、正確に。"],
+ ["23:00","夜ふかしミュージック","音楽","variety",60,"新旧の音楽とアーティストトークをお届け。"]
+ ],
+ m2:[
+ ["06:00","Morning Plus","情報","variety",60,"一日の始まりに役立つ情報をお届け。"],
+ ["07:00","キッズ・パーク","アニメ","anime",60,"歌やアニメで楽しく過ごすキッズ向け番組。"],
+ ["08:00","名作ドラマアーカイブ","ドラマ","drama",120,"時代を超えて愛される名作ドラマを放送。"],
+ ["10:00","鉄道のある風景","紀行","variety",60,"各地の鉄道路線と沿線の風景を訪ねる紀行番組。"],
+ ["11:00","お昼のマーケット","情報","variety",60,"暮らしに役立つ商品やサービスを紹介。"],
+ ["12:00","シネマ・プラス","映画","drama",120,"話題の映画作品をセレクトして放送。"],
+ ["14:00","世界ふしぎ散歩","紀行","variety",60,"世界の街や文化を美しい映像で紹介。"],
+ ["15:00","アニメセレクション","アニメ","anime",60,"人気アニメをまとめてお届け。"],
+ ["18:00","スポーツプラス","スポーツ","variety",60,"スポーツの最新情報と注目試合を紹介。"],
+ ["19:00","週刊エンタメ通信","情報","variety",60,"映画・音楽・イベントの最新情報。"],
+ ["20:00","連続ドラマ・遠い約束","ドラマ","drama",60,"家族の絆と再出発を描く連続ドラマ。"],
+ ["22:00","ドキュメント・明日へ","ドキュメンタリー","variety",60,"挑戦を続ける人々に密着するドキュメンタリー。"]
+ ],
+ m3:[
+ ["05:30","早朝ニュース","ニュース","news",60,"朝の最新ニュースと海外の動きをお伝えします。"],
+ ["06:30","経済フォーカス","経済","news",60,"マーケットや企業の動向を専門家と読み解きます。"],
+ ["08:00","NEWS MORNING","ニュース","news",120,"国内外のニュースを詳しくお伝えする報道番組。"],
+ ["10:00","自治体NOW","ニュース","news",30,"地域行政や暮らしに関わる情報を紹介。"],
+ ["12:00","昼ニュース","ニュース","news",30,"正午の最新ニュース。"],
+ ["13:00","検証・そのニュース","報道","news",60,"話題のニュースを多角的に検証します。"],
+ ["16:00","NEWS UPDATE","ニュース","news",60,"夕方のニュースをいち早く。"],
+ ["18:00","MiraTV NEWS 6","ニュース","news",60,"一日のニュースを現場から詳しく。"],
+ ["20:00","報道特集・現在地","報道","news",60,"社会の課題を取材で掘り下げる特集番組。"],
+ ["22:00","NEWS NIGHT","ニュース","news",60,"一日の動きを振り返る夜のニュース。"]
+ ]
+};
+let selectedDate=new Date();let view="all";let currentStation="m1";let favorites=JSON.parse(localStorage.getItem("miratv-favs")||"[]");
+const $=id=>document.getElementById(id);
+function dateText(d){return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`}
+function render(){
+ $("dateLabel").textContent=dateText(selectedDate);
+ const q=$("search").value.trim().toLowerCase();
+ const list=shows[currentStation].filter((s,i)=>{
+  const key=currentStation+"-"+i;
+  return (view==="all"||view===s[3]||(view==="favorite"&&favorites.includes(key)))&&(!q||(s[1]+s[2]+s[5]).toLowerCase().includes(q));
+ });
+ $("listTitle").textContent=view==="favorite"?"お気に入り":view==="all"?"番組一覧":({news:"ニュース",drama:"ドラマ",variety:"バラエティ",anime:"アニメ"}[view]||"番組一覧");
+ $("count").textContent=list.length+"番組";
+ $("programs").innerHTML=list.length?list.map(s=>{
+  const i=shows[currentStation].indexOf(s),key=currentStation+"-"+i, fav=favorites.includes(key);
+  return `<article class="program"><div class="time">${s[0]}<small>${s[4]}分</small></div><div class="info"><div class="genre">${s[2]}</div><h3>${s[1]}</h3><p>${s[5]}</p><div class="meta"><span class="duration">${stations.find(x=>x.id===currentStation).ch}ch ・ ${s[4]}分番組</span><button class="fav" data-fav="${key}">${fav?"★ 登録済み":"☆ お気に入り"}</button></div><button style="margin-top:8px;border:0;background:none;color:#315d91;padding:0;font-size:11px" data-detail="${key}">番組詳細を見る ›</button></div></article>`;
+ }).join(""):'<div class="empty">該当する番組がないよ。<br>検索条件やお気に入りを確認してね。</div>';
+}
+function setView(v){view=v;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("favBtn").classList.toggle("active",v==="favorite");$("homeBtn").classList.toggle("active",v!=="favorite");render()}
+$("station").innerHTML=stations.map(s=>`<option value="${s.id}">${s.ch}ch　${s.name}</option>`).join("");
+$("station").addEventListener("change",e=>{currentStation=e.target.value;render()});
+$("prev").onclick=()=>{selectedDate.setDate(selectedDate.getDate()-1);render()};
+$("next").onclick=()=>{selectedDate.setDate(selectedDate.getDate()+1);render()};
+$("search").oninput=render;
+$("tabs").onclick=e=>{if(e.target.dataset.view)setView(e.target.dataset.view)};
+$("favBtn").onclick=()=>setView("favorite");$("homeBtn").onclick=()=>setView("all");
+$("programs").onclick=e=>{
+ const f=e.target.closest("[data-fav]");if(f){const k=f.dataset.fav;favorites=favorites.includes(k)?favorites.filter(x=>x!==k):[...favorites,k];localStorage.setItem("miratv-favs",JSON.stringify(favorites));render();return}
+ const d=e.target.closest("[data-detail]");if(d){const [st,idx]=d.dataset.detail.split("-");const s=shows[st][Number(idx)];$("detail").innerHTML=`<div class="detailtag">${stations.find(x=>x.id===st).name} ・ ${s[2]}</div><h2>${s[1]}</h2><p><b>${s[0]}〜（${s[4]}分）</b></p><p>${s[5]}</p><p style="color:#8a96a5;font-size:11px">※この番組情報はアプリの動作確認用に作成した架空のデータです。</p>`;$("modal").classList.add("show")}
+};
+$("close").onclick=()=>$("modal").classList.remove("show");
+$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("show")};
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "MiraTV 番組表",
+  "short_name": "MiraTV",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2f5f9",
+  "theme_color": "#15243b",
+  "icons": []
+}
